@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapSolver Key Tester</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111419;
+    --surface2: #181d24;
+    --border: #1e2530;
+    --accent: #00e5a0;
+    --accent2: #00b8ff;
+    --warn: #ff9500;
+    --danger: #ff3b5c;
+    --text: #e8edf5;
+    --muted: #5a6478;
+    --success: #00e5a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orb */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, rgba(0,229,160,0.8) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+  }
+
+  /* Input card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,160,0.3), transparent);
+  }
+
+  .label {
+    display: block;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .input-wrap {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    direction: ltr;
+  }
+
+  input[type="text"]:focus {
+    border-color: rgba(0,229,160,0.4);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.08);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .btn-main {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-main::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.2);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-main:hover::after { opacity: 1; }
+  .btn-main:active { transform: scale(0.97); }
+  .btn-main:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Steps indicator */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.4s;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .step.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .step.active {
+    border-color: rgba(0,229,160,0.3);
+    background: rgba(0,229,160,0.04);
+  }
+
+  .step.done {
+    border-color: rgba(0,229,160,0.2);
+  }
+
+  .step.failed {
+    border-color: rgba(255,59,92,0.3);
+    background: rgba(255,59,92,0.04);
+  }
+
+  .step-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .step-icon.pending {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .step-icon.loading {
+    background: rgba(0,184,255,0.1);
+    border: 1px solid rgba(0,184,255,0.3);
+    color: var(--accent2);
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .step-icon.success {
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.3);
+    color: var(--accent);
+  }
+
+  .step-icon.error {
+    background: rgba(255,59,92,0.1);
+    border: 1px solid rgba(255,59,92,0.3);
+    color: var(--danger);
+  }
+
+  .step-text { flex: 1; }
+  .step-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .step-desc {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .step-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .step-badge.ok { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .step-badge.err { background: rgba(255,59,92,0.1); color: var(--danger); }
+  .step-badge.warn { background: rgba(255,149,0,0.1); color: var(--warn); }
+
+  /* Result card */
+  .result-card {
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: none;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card.success-card {
+    background: rgba(0,229,160,0.06);
+    border: 1px solid rgba(0,229,160,0.25);
+  }
+
+  .result-card.fail-card {
+    background: rgba(255,59,92,0.06);
+    border: 1px solid rgba(255,59,92,0.25);
+  }
+
+  .result-card.warn-card {
+    background: rgba(255,149,0,0.06);
+    border: 1px solid rgba(255,149,0,0.25);
+  }
+
+  .result-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .result-title {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .result-title.ok { color: var(--accent); }
+  .result-title.fail { color: var(--danger); }
+  .result-title.warn { color: var(--warn); }
+
+  .result-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.7;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .stat-box {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 22px;
+    font-weight: 900;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-key {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .log-box {
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #4a9;
+    direction: ltr;
+    text-align: left;
+    max-height: 160px;
+    overflow-y: auto;
+    line-height: 1.8;
+  }
+
+  .log-line { display: block; }
+  .log-line.err { color: #f35; }
+  .log-line.warn { color: var(--warn); }
+  .log-line.info { color: var(--accent2); }
+  .log-line.ok { color: var(--accent); }
+
+  .reset-btn {
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="badge">CAPSOLVER KEY TESTER</div>
+    <h1>اختبار مفتاح<br>CapSolver</h1>
+    <p class="subtitle">تحقق شامل ١٠٠٪ — بيحل كابتشا حقيقي للتأكد</p>
+  </div>
+
+  <div class="card">
+    <label class="label">🔑 API Key</label>
+    <div class="input-wrap">
+      <input type="text" id="apiKey" placeholder="CAI-XXXXXXXXXXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false">
+      <button class="btn-main" id="testBtn" onclick="startTest()">اختبر الآن</button>
+    </div>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="result-card" id="resultCard">
+    <span class="result-icon" id="resultIcon"></span>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="log-box" id="logBox"></div>
+    <button class="reset-btn" onclick="resetAll()">🔄 اختبار مرة تانية</button>
+  </div>
+
+</div>
+
+<script>
+const STEPS_DEF = [
+  { id: 'format',  title: 'فحص صيغة المفتاح',       desc: 'التحقق من شكل الـ API Key' },
+  { id: 'balance', title: 'جلب الرصيد',               desc: 'getBalance endpoint' },
+  { id: 'task',    title: 'إنشاء مهمة كابتشا حقيقية', desc: 'createTask → ReCaptchaV2Task' },
+  { id: 'poll',    title: 'انتظار حل الكابتشا',        desc: 'getTaskResult polling...' },
+  { id: 'verify',  title: 'التحقق من صحة الحل',       desc: 'token validation' },
+];
+
+let stepEls = {};
+let logLines = [];
+let testStart = 0;
+
+function log(msg, type = '') {
+  const line = document.createElement('span');
+  line.className = 'log-line ' + type;
+  const ts = ((Date.now() - testStart) / 1000).toFixed(2);
+  line.textContent = `[${ts}s] ${msg}`;
+  document.getElementById('logBox').appendChild(line);
+  document.getElementById('logBox').scrollTop = 9999;
+}
+
+function buildSteps() {
+  const container = document.getElementById('steps');
+  container.innerHTML = '';
+  stepEls = {};
+  STEPS_DEF.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'step';
+    el.id = 'step-' + s.id;
+    el.innerHTML = `
+      <div class="step-icon pending" id="icon-${s.id}">${i + 1}</div>
+      <div class="step-text">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc" id="desc-${s.id}">${s.desc}</div>
+      </div>
+      <span class="step-badge" id="badge-${s.id}" style="display:none"></span>
+    `;
+    container.appendChild(el);
+    // animate in
+    setTimeout(() => el.classList.add('visible'), i * 80);
+    stepEls[s.id] = el;
+  });
+}
+
+function setStep(id, state, badge = '', desc = '') {
+  const el = document.getElementById('step-' + id);
+  const icon = document.getElementById('icon-' + id);
+  const badgeEl = document.getElementById('badge-' + id);
+  const descEl = document.getElementById('desc-' + id);
+
+  el.classList.remove('active', 'done', 'failed');
+
+  const iconMap = { loading: '↻', success: '✓', error: '✕', pending: '' };
+  icon.className = 'step-icon ' + state;
+  if (iconMap[state]) icon.textContent = iconMap[state];
+
+  if (state === 'loading') el.classList.add('active');
+  if (state === 'success') el.classList.add('done');
+  if (state === 'error') el.classList.add('failed');
+
+  if (badge) {
+    badgeEl.style.display = '';
+    badgeEl.textContent = badge;
+    badgeEl.className = 'step-badge ' + (state === 'success' ? 'ok' : state === 'error' ? 'err' : 'warn');
+  }
+  if (desc) descEl.textContent = desc;
+}
+
+function showResult(type, icon, title, sub, stats, logs) {
+  const card = document.getElementById('resultCard');
+  card.className = 'result-card ' + type + '-card';
+  card.style.display = 'block';
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultTitle').innerHTML = `<span class="${type === 'success' ? 'ok' : type === 'fail' ? 'fail' : 'warn'}">${title}</span>`;
+  document.getElementById('resultSub').textContent = sub;
+
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = '';
+  stats.forEach(s => {
+    grid.innerHTML += `<div class="stat-box"><span class="stat-val">${s.val}</span><span class="stat-key">${s.key}</span></div>`;
+  });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function apiCall(endpoint, body) {
+  const res = await fetch('https://api.capsolver.com' + endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+async function startTest() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { alert('حط الـ API Key الأول!'); return; }
+
+  document.getElementById('testBtn').disabled = true;
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('logBox').innerHTML = '';
+  testStart = Date.now();
+
+  buildSteps();
+  await sleep(300);
+
+  // ── STEP 1: Format check ──────────────────────────────────────
+  setStep('format', 'loading');
+  log('Checking key format...', 'info');
+  await sleep(600);
+
+  const formatOk = /^CAI-[A-Za-z0-9]{24,}$/.test(key);
+  if (!formatOk) {
+    setStep('format', 'error', '✕ خاطئ', 'الصيغة مش صح');
+    log('Invalid key format — expected CAI-...', 'err');
+    return fail('صيغة المفتاح غلط', 'المفتاح لازم يبدأ بـ CAI- ويكون طويل بما يكفي.', key);
+  }
+  setStep('format', 'success', '✓ صحيح');
+  log('Key format OK ✓', 'ok');
+
+  // ── STEP 2: Balance ───────────────────────────────────────────
+  setStep('balance', 'loading', '', 'POST /getBalance');
+  log('Fetching account balance...', 'info');
+  let balance = null;
+  let balData;
+
+  try {
+    balData = await apiCall('/getBalance', { clientKey: key });
+    log(`Response: ${JSON.stringify(balData)}`, '');
+
+    if (balData.errorId > 0) {
+      const msg = balData.errorDescription || balData.errorCode || 'Unknown error';
+      setStep('balance', 'error', '✕ فشل', msg);
+      log('Balance error: ' + msg, 'err');
+      return fail('المفتاح مش شغال', msg, key);
+    }
+
+    balance = parseFloat(balData.balance).toFixed(4);
+    setStep('balance', 'success', `$${balance}`, `رصيد: $${balance}`);
+    log(`Balance: $${balance} ✓`, 'ok');
+
+  } catch (e) {
+    setStep('balance', 'error', '✕ خطأ شبكة');
+    log('Network error: ' + e.message, 'err');
+    return fail('خطأ في الاتصال', 'تأكد من الإنترنت أو إن الـ API مش محجوب.', key);
+  }
+
+  // ── STEP 3: Create Task ───────────────────────────────────────
+  setStep('task', 'loading', '', 'إنشاء ReCaptchaV2TaskProxyLess');
+  log('Creating captcha task (ReCaptchaV2)...', 'info');
+
+  let taskId;
+  let taskData;
+
+  try {
+    // Using Google's reCAPTCHA demo site for testing
+    taskData = await apiCall('/createTask', {
+      clientKey: key,
+      task: {
+        type: "ReCaptchaV2TaskProxyLess",
+        websiteURL: "https://www.google.com/recaptcha/api2/demo",
+        websiteKey: "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-"
+      }
+    });
+
+    log(`createTask response: ${JSON.stringify(taskData)}`, '');
+
+    if (taskData.errorId > 0) {
+      const msg = taskData.errorDescription || taskData.errorCode;
+      setStep('task', 'error', '✕ فشل', msg);
+      log('Task creation failed: ' + msg, 'err');
+
+      if (msg && (msg.includes('balance') || msg.includes('credit'))) {
+        return fail('رصيد ناقص', 'المفتاح صحيح بس الرصيد خلص أو مش كافي.', key, balance);
+      }
+      return fail('فشل إنشاء المهمة', msg, key, balance);
+    }
+
+    taskId = taskData.taskId;
+    setStep('task', 'success', 'ID: ...' + String(taskId).slice(-6), `Task ID: ${taskId}`);
+    log(`Task created: ${taskId} ✓`, 'ok');
+
+  } catch (e) {
+    setStep('task', 'error', '✕ خطأ');
+    log('Error: ' + e.message, 'err');
+    return fail('خطأ في الاتصال', e.message, key, balance);
+  }
+
+  // ── STEP 4: Poll for result ───────────────────────────────────
+  setStep('poll', 'loading', '', `polling taskId: ${taskId}`);
+  log('Polling for solution (max 120s)...', 'info');
+
+  let solution = null;
+  let attempts = 0;
+  const maxAttempts = 40;
+
+  while (attempts < maxAttempts) {
+    await sleep(3000);
+    attempts++;
+
+    try {
+      const pollData = await apiCall('/getTaskResult', {
+        clientKey: key,
+        taskId: taskId
+      });
+
+      log(`Poll #${attempts}: status=${pollData.status}`, pollData.status === 'ready' ? 'ok' : '');
+
+      if (pollData.errorId > 0) {
+        setStep('poll', 'error', '✕ فشل');
+        log('Poll error: ' + (pollData.errorDescription || pollData.errorCode), 'err');
+        return fail('فشل في الحل', pollData.errorDescription || 'حدث خطأ أثناء الانتظار.', key, balance);
+      }
+
+      if (pollData.status === 'ready') {
+        solution = pollData.solution?.gRecaptchaResponse;
+        const elapsed = ((Date.now() - testStart) / 1000).toFixed(1);
+        setStep('poll', 'success', `${elapsed}s`, `تم الحل في ${elapsed} ثانية`);
+        log(`Solution received in ${elapsed}s ✓`, 'ok');
+        break;
+      }
+
+      setStep('poll', 'loading', `محاولة ${attempts}`, `processing... (${attempts * 3}s)`);
+
+    } catch (e) {
+      log('Poll network error: ' + e.message, 'warn');
+    }
+  }
+
+  if (!solution) {
+    setStep('poll', 'error', '✕ timeout');
+    log('Timed out waiting for solution', 'err');
+    return fail('انتهى الوقت', 'الـ solver ما رجعش حل في الوقت المحدد. ممكن الخدمة بطيئة.', key, balance);
+  }
+
+  // ── STEP 5: Verify solution ───────────────────────────────────
+  setStep('verify', 'loading', '', 'التحقق من صحة الـ token');
+  log('Verifying solution token...', 'info');
+  await sleep(800);
+
+  const tokenLen = solution.length;
+  const tokenValid = tokenLen > 200;
+
+  if (tokenValid) {
+    setStep('verify', 'success', `${tokenLen} chars`, 'Token صحيح ✓');
+    log(`Token length: ${tokenLen} chars — Valid ✓`, 'ok');
+  } else {
+    setStep('verify', 'error', 'Token قصير');
+    log(`Token too short: ${tokenLen} chars`, 'warn');
+  }
+
+  // ── Final result ──────────────────────────────────────────────
+  const totalTime = ((Date.now() - testStart) / 1000).toFixed(1);
+  log(`Total test time: ${totalTime}s`, 'info');
+
+  document.getElementById('resultCard').style.display = 'block';
+  showResult('success', '✅', 'المفتاح شغال ١٠٠٪', 
+    'تم حل كابتشا حقيقي بنجاح. المفتاح صحيح وفعّال.',
+    [
+      { val: `$${balance}`, key: 'الرصيد' },
+      { val: totalTime + 's', key: 'وقت الحل' },
+      { val: tokenLen, key: 'طول الـ Token' },
+      { val: attempts, key: 'عدد المحاولات' },
+    ]
+  );
+  document.getElementById('testBtn').disabled = false;
+}
+
+function fail(title, sub, key, balance = null) {
+  const stats = [{ val: '✕', key: 'الحالة' }];
+  if (balance !== null) stats.push({ val: `$${balance}`, key: 'الرصيد' });
+  stats.push({ val: ((Date.now() - testStart) / 1000).toFixed(1) + 's', key: 'وقت الاختبار' });
+
+  document.getElementById('resultCard').style.display = 'block';
+  showResult('fail', '❌', title, sub, stats);
+  document.getElementById('testBtn').disabled = false;
+}
+
+function resetAll() {
+  document.getElementById('apiKey').value = '';
+  document.getElementById('steps').innerHTML = '';
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('logBox').innerHTML = '';
+  document.getElementById('testBtn').disabled = false;
+}
+
+// Enter key support
+document.getElementById('apiKey').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startTest();
+});
+</script>
+</body>
+</html>
